@@ -34,34 +34,10 @@
       .meta {
         color: #6b7280;
       }
-      .langs {
-        display: flex;
-        gap: 8px;
-        margin: 0 0 28px;
-      }
-      .langs button {
-        border: 1px solid #d1d5db;
-        background: #fff;
-        border-radius: 999px;
-        padding: 4px 12px;
-        font: inherit;
-        cursor: pointer;
-      }
-      .langs button[aria-pressed='true'] {
-        background: #111827;
-        color: #fff;
-        border-color: #111827;
-      }
     </style>
   </head>
   <body>
-    <nav class="langs">
-      <button type="button" data-lang="zh-CN">简体中文</button>
-      <button type="button" data-lang="zh-Hant">繁體中文</button>
-      <button type="button" data-lang="en">English</button>
-    </nav>
-
-    <article id="zh-CN" lang="zh-CN">
+    <article id="zh-CN" lang="zh-CN" hidden>
       <h1>UI Declutter 隐私权政策</h1>
       <p class="meta">生效日期：2026年11月27日</p>
       <p>
@@ -211,29 +187,29 @@
       <p>Questions about this policy: <a href="mailto:missdu5262@gmail.com">missdu5262@gmail.com</a>.</p>
     </article>
 
+    <noscript>
+      <style>
+        article#en { display: block !important; }
+      </style>
+    </noscript>
     <script>
       const titles = {
         'zh-CN': 'UI Declutter 隐私权政策',
         'zh-Hant': 'UI Declutter 隱私權政策',
         en: 'UI Declutter Privacy Policy',
       };
-      const buttons = [...document.querySelectorAll('[data-lang]')];
-      const articles = [...document.querySelectorAll('article')];
-      const show = (lang) => {
-        for (const article of articles) article.hidden = article.id !== lang;
-        for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.lang === lang ? 'true' : 'false');
-        document.documentElement.lang = lang;
-        document.title = titles[lang];
+      const pick = (language) => {
+        const tag = (language || '').toLowerCase();
+        if (tag.startsWith('zh-tw') || tag.startsWith('zh-hk') || tag.startsWith('zh-mo') || tag.startsWith('zh-hant')) {
+          return 'zh-Hant';
+        }
+        if (tag.startsWith('zh')) return 'zh-CN';
+        return 'en';
       };
-      for (const button of buttons) button.addEventListener('click', () => show(button.dataset.lang));
-      const nav = (navigator.language || '').toLowerCase();
-      const initial =
-        nav.startsWith('zh-tw') || nav.startsWith('zh-hk') || nav.startsWith('zh-hant') || nav.startsWith('zh-mo')
-          ? 'zh-Hant'
-          : nav.startsWith('zh')
-            ? 'zh-CN'
-            : 'en';
-      show(initial);
+      const lang = pick(navigator.language);
+      for (const article of document.querySelectorAll('article')) article.hidden = article.id !== lang;
+      document.documentElement.lang = lang;
+      document.title = titles[lang];
     </script>
   </body>
 </html>
